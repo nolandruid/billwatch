@@ -26,7 +26,7 @@ export function billUnsubscribeUrl(unsubscribeToken: string, billId: string): st
   return `${siteUrl()}/api/unsubscribe?token=${unsubscribeToken}&bill=${billId}`;
 }
 
-/** "bud.druid@gmail.com" → "b•••d@gmail.com", so a forwarded link doesn't show the address. */
+/** "first.last@example.com" → "f•••t@example.com", so a forwarded link doesn't show the address. */
 export function maskEmail(email: string): string {
   const at = email.lastIndexOf("@");
   if (at < 1) return "•••";
