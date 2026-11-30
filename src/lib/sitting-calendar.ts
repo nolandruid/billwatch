@@ -63,42 +63,43 @@ export async function fetchSittingDays(today: string = todayInOttawa()): Promise
   return [...thisYear, ...nextYear];
 }
 
-export type SittingStatus =
-  /** The House sits today; `through` is the last day before its next break. */
-  | { kind: "sitting"; through: string }
-  /** Not sitting today, but back within a few days (a weekend or a holiday Monday). */
-  | { kind: "next"; next: string }
-  /** On a break week or a longer adjournment; `next` is when it returns. */
-  | { kind: "break"; next: string };
+/**
+ * The sitting period around `today`: a run of sitting days with no break week inside it.
+ * `kind` is "sitting" when today falls within the period (weekends included) and "break"
+ * when the House is between periods and `start` is when it returns.
+ */
+export interface SittingStatus {
+  kind: "sitting" | "break";
+  start: string;
+  end: string;
+}
 
 function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 }
 
-/** Where the House stands relative to `today`, or null if no future sitting is known. */
-export function sittingStatus(days: string[], today: string): SittingStatus | null {
-  const sorted = [...new Set(days)].sort();
-  const i = sorted.findIndex((d) => d >= today);
-  if (i === -1) return null;
-
-  if (sorted[i] === today) {
-    let j = i;
-    while (j + 1 < sorted.length && daysBetween(sorted[j], sorted[j + 1]) <= MAX_GAP_DAYS) j++;
-    return { kind: "sitting", through: sorted[j] };
+/** Group sitting days into periods, splitting wherever the gap is longer than a long weekend. */
+export function sittingPeriods(days: string[]): { start: string; end: string }[] {
+  const periods: { start: string; end: string }[] = [];
+  for (const day of [...new Set(days)].sort()) {
+    const last = periods.at(-1);
+    if (last && daysBetween(last.end, day) <= MAX_GAP_DAYS) last.end = day;
+    else periods.push({ start: day, end: day });
   }
-
-  // Compare against the last sitting day before today: a weekend after Friday's sitting is
-  // not a break, but a Monday that opens a new period after a break week still is.
-  const last = i > 0 ? sorted[i - 1] : null;
-  const isShortGap = last !== null && daysBetween(last, sorted[i]) <= MAX_GAP_DAYS;
-  return isShortGap ? { kind: "next", next: sorted[i] } : { kind: "break", next: sorted[i] };
+  return periods;
 }
 
-/** "Mon, Nov 30" for an ISO date, without time-zone drift. */
+/** The current or next sitting period relative to `today`, or null if none is known. */
+export function sittingStatus(days: string[], today: string): SittingStatus | null {
+  const period = sittingPeriods(days).find((p) => p.end >= today);
+  if (!period) return null;
+  return { kind: period.start <= today ? "sitting" : "break", ...period };
+}
+
+/** "Nov 30" for an ISO date, without time-zone drift. */
 export function formatSittingDate(iso: string): string {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-CA", {
     timeZone: "UTC",
-    weekday: "short",
     month: "short",
     day: "numeric",
   });

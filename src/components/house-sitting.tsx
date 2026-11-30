@@ -1,32 +1,33 @@
 import { CALENDAR_URL, formatSittingDate, type SittingStatus } from "@/lib/sitting-calendar";
 
-function label(status: SittingStatus): string {
-  switch (status.kind) {
-    case "sitting":
-      return `House sitting today · through ${formatSittingDate(status.through)}`;
-    case "next":
-      return `House sits next ${formatSittingDate(status.next)}`;
-    case "break":
-      return `House on break · returns ${formatSittingDate(status.next)}`;
-  }
-}
-
-/** One-line House sitting status, linked to the official calendar so readers can check it. */
+/** House sitting period as a pill, linked to the official calendar so readers can check it. */
 export function HouseSitting({ status }: { status: SittingStatus }) {
+  const sitting = status.kind === "sitting";
+  const range = `${formatSittingDate(status.start)} – ${formatSittingDate(status.end)}`;
   return (
     <a
       href={CALENDAR_URL}
       target="_blank"
       rel="noreferrer"
-      className="text-foreground/45 hover:text-brand inline-flex items-center gap-1.5 font-mono text-xs transition"
+      className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition hover:shadow-sm sm:text-base ${
+        sitting
+          ? "border-commons/30 bg-commons-soft text-commons"
+          : "border-brand-darker/20 bg-background text-brand-darker"
+      }`}
     >
       <span
         aria-hidden
-        className={`inline-block h-1.5 w-1.5 rounded-full ${
-          status.kind === "break" ? "bg-foreground/30" : "bg-commons"
-        }`}
+        className={`inline-block h-2 w-2 rounded-full ${sitting ? "bg-commons" : "bg-cerise"}`}
       />
-      {label(status)}
+      {sitting ? (
+        <span>
+          House sitting <span className="font-semibold">{range}</span>
+        </span>
+      ) : (
+        <span>
+          House on break · next sitting <span className="font-semibold">{range}</span>
+        </span>
+      )}
     </a>
   );
 }

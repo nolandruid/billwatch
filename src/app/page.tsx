@@ -118,19 +118,19 @@ export default async function Home() {
               <LinkedinIcon className="h-3.5 w-3.5" /> Dev&apos;s LinkedIn
             </a>
           </div>
-          {(lastUpdated || sitting) && (
-            <div
-              className="op-rise mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
+          {sitting && (
+            <div className="op-rise mt-7" style={{ animationDelay: "220ms" }}>
+              <HouseSitting status={sitting} />
+            </div>
+          )}
+          {lastUpdated && (
+            <p
+              className="op-rise text-foreground/45 mt-4 flex items-center justify-center gap-1.5 font-mono text-xs"
               style={{ animationDelay: "240ms" }}
             >
-              {lastUpdated && (
-                <p className="text-foreground/45 inline-flex items-center gap-1.5 font-mono text-xs">
-                  <span className="bg-royal inline-block h-1.5 w-1.5 rounded-full" aria-hidden />
-                  Last updated {lastUpdated} ET
-                </p>
-              )}
-              {sitting && <HouseSitting status={sitting} />}
-            </div>
+              <span className="bg-royal inline-block h-1.5 w-1.5 rounded-full" aria-hidden />
+              Last updated {lastUpdated} ET
+            </p>
           )}
         </div>
       </section>

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   formatSittingDate,
   parseSittingDays,
+  sittingPeriods,
   sittingStatus,
   todayInOttawa,
 } from "@/lib/sitting-calendar";
@@ -40,21 +41,36 @@ const days = [
   ...weekdays("2027-01-25", "2027-01-29"),
 ];
 
+describe("sittingPeriods", () => {
+  it("splits at break weeks but not at weekends", () => {
+    expect(sittingPeriods(days)).toEqual([
+      { start: "2026-11-02", end: "2026-11-06" },
+      { start: "2026-11-16", end: "2026-12-11" },
+      { start: "2027-01-25", end: "2027-01-29" },
+    ]);
+  });
+});
+
 describe("sittingStatus", () => {
-  it("reports a sitting day and when the run ends", () => {
-    expect(sittingStatus(days, "2026-11-30")).toEqual({ kind: "sitting", through: "2026-12-11" });
+  const fall = { start: "2026-11-16", end: "2026-12-11" };
+  it("gives the current period on a sitting day", () => {
+    expect(sittingStatus(days, "2026-11-30")).toEqual({ kind: "sitting", ...fall });
   });
-  it("treats a weekend between sittings as 'next', not a break", () => {
-    expect(sittingStatus(days, "2026-11-29")).toEqual({ kind: "next", next: "2026-11-30" });
+  it("still counts a weekend inside the period as sitting", () => {
+    expect(sittingStatus(days, "2026-11-29")).toEqual({ kind: "sitting", ...fall });
   });
-  it("reports a break week with the return date", () => {
-    expect(sittingStatus(days, "2026-11-10")).toEqual({ kind: "break", next: "2026-11-16" });
+  it("gives the next period during a break week", () => {
+    expect(sittingStatus(days, "2026-11-10")).toEqual({ kind: "break", ...fall });
   });
-  it("counts the weekend before a break week as the break", () => {
-    expect(sittingStatus(days, "2026-11-07")).toEqual({ kind: "break", next: "2026-11-16" });
+  it("counts the weekend after a period ends as the break", () => {
+    expect(sittingStatus(days, "2026-11-07")).toEqual({ kind: "break", ...fall });
   });
   it("looks into next year over the holidays", () => {
-    expect(sittingStatus(days, "2026-12-20")).toEqual({ kind: "break", next: "2027-01-25" });
+    expect(sittingStatus(days, "2026-12-20")).toEqual({
+      kind: "break",
+      start: "2027-01-25",
+      end: "2027-01-29",
+    });
   });
   it("returns null when no future sitting is known", () => {
     expect(sittingStatus(days, "2027-02-01")).toBeNull();
@@ -71,6 +87,6 @@ describe("todayInOttawa", () => {
 
 describe("formatSittingDate", () => {
   it("formats an ISO date without shifting the day", () => {
-    expect(formatSittingDate("2026-11-30")).toMatch(/Mon.*Nov.*30/);
+    expect(formatSittingDate("2026-11-30")).toMatch(/Nov\.? 30/);
   });
 });
