@@ -16,6 +16,7 @@ const CALENDAR_BASE = "https://www.ourcommons.ca/en/sitting-calendar";
 export const CALENDAR_URL = CALENDAR_BASE;
 const USER_AGENT = "BillWatch/0.1 (+https://billwatch.ca)";
 const CACHE_SECONDS = 86_400; // 1 day; the calendar rarely changes
+const TIMEOUT_MS = 3_000; // never let a slow House site hold up the homepage
 const TIME_ZONE = "America/Toronto"; // Parliament's time zone
 
 /** A gap longer than this between sitting days (a long weekend is 4) counts as a break. */
@@ -35,9 +36,11 @@ async function fetchYear(year: number): Promise<string[]> {
     const res = await fetch(`${CALENDAR_BASE}/${year}`, {
       headers: { "User-Agent": USER_AGENT, Accept: "text/html" },
       next: { revalidate: CACHE_SECONDS },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) return [];
-    return parseSittingDays(await res.text());
+    // Keep only dates in the year we asked for, in case the page also shows other years.
+    return parseSittingDays(await res.text()).filter((d) => d.startsWith(`${year}-`));
   } catch {
     return [];
   }
