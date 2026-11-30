@@ -10,12 +10,12 @@ export function HouseSitting({ status }: { status: SittingStatus }) {
       target="_blank"
       rel="noreferrer"
       className={`inline-flex items-center gap-2 text-sm font-medium transition hover:underline sm:text-base ${
-        sitting ? "text-commons" : "text-brand-darker"
+        sitting ? "text-house" : "text-brand-darker"
       }`}
     >
       <span
         aria-hidden
-        className={`inline-block h-2 w-2 rounded-full ${sitting ? "bg-commons" : "bg-cerise"}`}
+        className={`inline-block h-2 w-2 rounded-full ${sitting ? "bg-royal" : "bg-cerise"}`}
       />
       {sitting ? (
         <span>
