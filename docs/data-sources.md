@@ -36,6 +36,17 @@ We surface a "Source: LEGISinfo" link on every bill page and in every email. Par
 data is open government data. Technical contact for the data: `infonet@parl.gc.ca`. If
 Parliament publishes formal terms or a different preferred access method, we will adopt it.
 
+## House sitting calendar (House of Commons)
+
+The homepage shows whether the House is sitting today, when it next sits, or when it returns
+from a break. The dates come from the House's own calendar at
+`https://www.ourcommons.ca/en/sitting-calendar/<year>`, which marks each sitting day as a
+`<td class="YYYY-MM-DD chamber-meeting">` cell. We read this year's and next year's page,
+cache them for a day, and hide the line if the site is unreachable. Parsing lives in
+[`src/lib/sitting-calendar.ts`](../src/lib/sitting-calendar.ts). Nobody needs to edit dates
+by hand: when the House changes its calendar or publishes the next year, the site picks it up
+within a day.
+
 ## Inspiration & benchmarks (not data sources)
 
 - **[GovTrack.us](https://www.govtrack.us/)** — the US gold standard for public bill tracking

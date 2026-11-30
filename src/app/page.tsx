@@ -3,6 +3,8 @@ import { BillSearch, BillSearchFallback } from "@/components/bill-search";
 import { fetchBills, toListItem, type BillListItem, type NormalizedBill } from "@/lib/legisinfo";
 import { getBillsSnapshot } from "@/lib/bills-store";
 import { fetchSponsorPhotoMap, photoForSponsor } from "@/lib/sponsors";
+import { fetchSittingDays, sittingStatus, todayInOttawa } from "@/lib/sitting-calendar";
+import { HouseSitting } from "@/components/house-sitting";
 
 // Serve from our Supabase mirror, but revalidate hourly so a fresh cron run shows up promptly.
 export const revalidate = 3600;
@@ -41,6 +43,8 @@ function LinkedinIcon({ className }: { className?: string }) {
 }
 
 export default async function Home() {
+  // Fetched alongside the bills; an unreachable House site just hides the line.
+  const sittingDaysPromise = fetchSittingDays();
   let items: BillListItem[] = [];
   let lastUpdated: string | null = null;
   let loadError = false;
@@ -63,6 +67,7 @@ export default async function Home() {
   } catch {
     loadError = true;
   }
+  const sitting = sittingStatus(await sittingDaysPromise, todayInOttawa());
 
   return (
     <div>
@@ -113,14 +118,19 @@ export default async function Home() {
               <LinkedinIcon className="h-3.5 w-3.5" /> Dev&apos;s LinkedIn
             </a>
           </div>
-          {lastUpdated && (
-            <p
-              className="op-rise text-foreground/45 mt-6 inline-flex items-center gap-1.5 font-mono text-xs"
+          {(lastUpdated || sitting) && (
+            <div
+              className="op-rise mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
               style={{ animationDelay: "240ms" }}
             >
-              <span className="bg-royal inline-block h-1.5 w-1.5 rounded-full" aria-hidden />
-              Last updated {lastUpdated} ET
-            </p>
+              {lastUpdated && (
+                <p className="text-foreground/45 inline-flex items-center gap-1.5 font-mono text-xs">
+                  <span className="bg-royal inline-block h-1.5 w-1.5 rounded-full" aria-hidden />
+                  Last updated {lastUpdated} ET
+                </p>
+              )}
+              {sitting && <HouseSitting status={sitting} />}
+            </div>
           )}
         </div>
       </section>
