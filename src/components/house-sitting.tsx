@@ -9,10 +9,8 @@ export function HouseSitting({ status }: { status: SittingStatus }) {
       href={CALENDAR_URL}
       target="_blank"
       rel="noreferrer"
-      className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition hover:shadow-sm sm:text-base ${
-        sitting
-          ? "border-commons/30 bg-commons-soft text-commons"
-          : "border-brand-darker/20 bg-background text-brand-darker"
+      className={`inline-flex items-center gap-2 px-4 py-1.5 text-sm font-medium transition hover:shadow-sm sm:text-base ${
+        sitting ? "bg-commons-soft text-commons" : "bg-background text-brand-darker"
       }`}
     >
       <span
