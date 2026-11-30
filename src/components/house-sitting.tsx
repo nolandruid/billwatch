@@ -3,7 +3,7 @@ import { CALENDAR_URL, formatSittingDate, type SittingStatus } from "@/lib/sitti
 /** House sitting period as a pill, linked to the official calendar so readers can check it. */
 export function HouseSitting({ status }: { status: SittingStatus }) {
   const sitting = status.kind === "sitting";
-  const range = `${formatSittingDate(status.start)} – ${formatSittingDate(status.end)}`;
+  const range = `${formatSittingDate(status.start)} – ${formatSittingDate(status.end)}, ${status.end.slice(0, 4)}`;
   return (
     <a
       href={CALENDAR_URL}
