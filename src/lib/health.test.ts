@@ -23,6 +23,16 @@ describe("healthProblems", () => {
     expect(problems[0]).toMatch(/Last sync was \d+h ago/);
   });
 
+  it("tolerates a health check that GitHub started many hours late", () => {
+    const late = new Date("2026-09-29T17:21:00Z");
+    expect(healthProblems(snapshot(), late)).toEqual([]);
+  });
+
+  it("flags a single skipped nightly sync", () => {
+    const problems = healthProblems(snapshot({ lastSyncedAt: "2026-09-27T23:00:05Z" }), now);
+    expect(problems).toHaveLength(1);
+  });
+
   it("flags a missing or unparseable sync time", () => {
     expect(healthProblems(snapshot({ lastSyncedAt: null }), now)).toHaveLength(1);
     expect(healthProblems(snapshot({ lastSyncedAt: "garbage" }), now)).toHaveLength(1);
