@@ -16,10 +16,11 @@ export interface HealthSnapshot {
 }
 
 /**
- * The sync runs daily at 23:00 UTC and the check runs about two hours later, so anything
- * older than this means the most recent run did not write.
+ * The sync runs daily at 23:00 UTC. The check is scheduled about two hours later, but GitHub
+ * often starts scheduled workflows many hours late (we have seen 18h), so the threshold is a
+ * full day plus slack: a skipped sync still shows up as at least 26h old at the 01:17 check.
  */
-export const MAX_SYNC_AGE_HOURS = 12;
+export const MAX_SYNC_AGE_HOURS = 26;
 
 /** Human-readable problems, empty when everything is in order. */
 export function healthProblems(s: HealthSnapshot, now: Date = new Date()): string[] {
